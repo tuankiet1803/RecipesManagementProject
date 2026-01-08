@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Danh Mục</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        h1 {
+            color: #ff6200;
+            text-align: center;
+            font-weight: 700;
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-add {
+            background: #ff6200;
+            color: #fff;
+            margin-bottom: 20px;
+            margin-right: 10px;
+        }
+        .btn-add:hover {
+            background: #ff8a65;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 111, 97, 0.4);
+        }
+        .btn-edit {
+            background: #4CAF50;
+            color: #fff;
+            margin-right: 10px;
+        }
+        .btn-edit:hover {
+            background: #66BB6A;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        .btn-toggle {
+            background: #ff9800;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+        .btn-toggle:hover {
+            background: #ffb300;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        .modal-content {
+            background: #fff;
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 15px;
+            width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .close {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #ff6200;
+            transition: color 0.3s ease;
+        }
+        .close:hover {
+            color: #ff8a65;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        input[type="text"]:focus {
+            border-color: #ff6200;
+            outline: none;
+        }
+        .btn-save {
+            background: #ff6200;
+            color: #fff;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-save:hover {
+            background: #ff8a65;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 111, 97, 0.4);
+        }
+        .notification {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .error-message {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        .custom-select {
+            width: 100%;
+            padding: 12px 40px 12px 15px; /* Dành chỗ cho mũi tên */
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            background: #fff;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ff6200' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-position: right 15px center;
+            background-repeat: no-repeat;
+            background-size: 12px;
+            cursor: pointer;
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+        .custom-select:focus {
+            border-color: #ff6200;
+            outline: none;
+            background-color: #fff;
+        }
+        .custom-dropdown {
+            position: relative;
+            width: 100%;
+        }
+        .custom-dropdown-toggle {
+            width: 100%;
+            padding: 12px 40px 12px 15px; /* Dành chỗ cho mũi tên */
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            height: 50px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ff6200' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-position: right 15px center;
+            background-repeat: no-repeat;
+            background-size: 12px;
+            transition: border-color 0.3s ease;
+        }
+        .custom-dropdown-toggle:focus {
+            border-color: #ff6200;
+            outline: none;
+        }
+        .custom-dropdown-toggle img {
+            width: 30px;
+            height: 30px;
+            vertical-align: middle;
+        }
+        .custom-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .custom-dropdown-menu.show {
+            display: block;
+        }
+        .custom-dropdown-item {
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .custom-dropdown-item:hover {
+            background: #f9f9f9;
+        }
+        .custom-dropdown-item img {
+            width: 30px;
+            height: 30px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <!-- Sidebar (fragment) -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="main-content">
+        <!-- Hamburger -->
+        <button class="navbar-toggler" type="button" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="table-container">
+            <h1>Quản lý Danh Mục</h1>
+            <div th:if="${errorMessage}" class="notification error-message" th:text="${errorMessage}"></div>
+            <div th:if="${successMessage}" class="notification success-message" th:text="${successMessage}"></div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label for="searchInput">Tìm kiếm danh mục:</label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Nhập tên danh mục để tìm kiếm...">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-add" onclick="openAddModal()">Thêm Danh Mục mới</button>
+                <button class="btn btn-toggle" id="toggleCuisines" onclick="toggleCuisines()">Ngừng hoạt động</button>
+            </div>
+
+            <table class="table" id="cuisineTable">
+                <thead>
+                <tr>
+                    <th>Icon</th>
+                    <th>Tên Danh Mục</th>
+                    <th>Trạng thái</th>
+                    <th>Hành động</th>
+                </tr>
+                </thead>
+                <tbody id="cuisineTableBody">
+                <tr th:each="cuisine : ${cuisines}" th:if="${cuisine.active}">
+                    <td>
+                        <th:block th:if="${cuisine.icon}">
+                            <img th:src="${'/img/icons/' + cuisine.icon}"
+                                 alt="Icon"
+                                 style="width: 30px; height: 30px; vertical-align: middle;">
+                        </th:block>
+                        <th:block th:unless="${cuisine.icon}">
+                            Chưa có
+                        </th:block>
+                    </td>
+                    <td th:text="${cuisine.name}"></td>
+                    <td th:text="${cuisine.active ? 'Hoạt động' : 'Ngừng hoạt động'}"></td>
+                    <td>
+                        <button class="btn btn-edit" th:attr="data-id=${cuisine.id}" onclick="openEditModal(this)">Sửa</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Modal Thêm -->
+        <div id="addModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAddModal()">&times;</span>
+                <h2>Thêm Danh Mục</h2>
+                <form id="addForm" th:action="@{/admin/cuisine/add}" th:object="${cuisine}" method="post">
+                    <div class="form-group">
+                        <label for="name">Tên Danh Mục:</label>
+                        <input type="text" id="name" th:field="*{name}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addIcon">Icon:</label>
+                        <div class="custom-dropdown">
+                            <div class="custom-dropdown-toggle" id="addIconToggle">
+                                <img id="addIconDisplay" src="" alt="Selected Icon" style="display: none;">
+                            </div>
+                            <div class="custom-dropdown-menu" id="addIconMenu">
+                                <div class="custom-dropdown-item" data-value=""
+                                     onclick="selectIcon(this, 'addIcon', 'addIconDisplay', 'addIconMenu')">
+                                    <span>Chọn icon</span>
+                                </div>
+                                <div th:each="option : ${iconOptions}"
+                                     class="custom-dropdown-item"
+                                     th:data-value="${option.value}"
+                                     th:data-image="${option.imagePath}"
+                                     onclick="selectIcon(this, 'addIcon', 'addIconDisplay', 'addIconMenu')">
+                                    <img th:src="${option.imagePath}"
+                                         alt="Icon"
+                                         style="width: 30px; height: 30px; vertical-align: middle; margin-right: 10px;">
+                                </div>
+                            </div>
+                            <select id="addIcon" th:field="*{icon}" style="display: none;">
+                                <option value="">Chọn icon</option>
+                                <option th:each="option : ${iconOptions}"
+                                        th:value="${option.value}"
+                                        th:data-image="${option.imagePath}"></option>
+                            </select>
+                        </div>
+                        <img id="addIconPreview" src="" alt="Icon Preview" style="width: 50px; height: 50px; vertical-align: middle; margin-left: 10px; display: none;">
+                    </div>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal Sửa -->
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeEditModal()">&times;</span>
+                <h2>Sửa Danh Mục</h2>
+                <form id="editForm" th:action="@{/admin/cuisine/update}" th:object="${cuisine}" method="post">
+                    <input type="hidden" id="editId" th:field="*{id}">
+                    <div class="form-group">
+                        <label for="editName">Tên Danh Mục:</label>
+                        <input type="text" id="editName" th:field="*{name}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editIcon">Icon:</label>
+                        <div class="custom-dropdown">
+                            <div class="custom-dropdown-toggle" id="editIconToggle">
+                                <img id="editIconDisplay" src="" alt="Selected Icon" style="display: none;">
+                            </div>
+                            <div class="custom-dropdown-menu" id="editIconMenu">
+                                <div class="custom-dropdown-item" data-value=""
+                                     onclick="selectIcon(this, 'editIcon', 'editIconDisplay', 'editIconMenu')">
+                                    <span>Chọn icon</span>
+                                </div>
+                                <div th:each="option : ${iconOptions}"
+                                     class="custom-dropdown-item"
+                                     th:data-value="${option.value}"
+                                     th:data-image="${option.imagePath}"
+                                     onclick="selectIcon(this, 'editIcon', 'editIconDisplay', 'editIconMenu')">
+                                    <img th:src="${option.imagePath}"
+                                         alt="Icon"
+                                         style="width: 30px; height: 30px; vertical-align: middle; margin-right: 10px;">
+                                </div>
+                            </div>
+                            <select id="editIcon" th:field="*{icon}" style="display: none;">
+                                <option value="">Chọn icon</option>
+                                <option th:each="option : ${iconOptions}"
+                                        th:value="${option.value}"
+                                        th:data-image="${option.imagePath}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Trạng thái:</label>
+                        <div style="display: flex; justify-content: space-around; align-items: center; margin: 0 20px;">
+                            <div>
+                                <input type="radio" th:field="*{active}" value="true" id="activeEdit" name="active"> Hoạt động
+                            </div>
+                            <div>
+                                <input type="radio" th:field="*{active}" value="false" id="inactiveEdit" name="active"> Ngừng hoạt động
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-save">Lưu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        sidebar.classList.toggle('active');
+        mainContent.classList.toggle('active');
+    }
+
+    let showingInactive = false;
+
+    function toggleCuisines() {
+        showingInactive = !showingInactive;
+        const toggleButton = document.getElementById('toggleCuisines');
+        toggleButton.textContent = showingInactive ? 'Hoạt động' : 'Ngừng hoạt động';
+
+        const endpoint = showingInactive ? '/admin/api/cuisines/inactive' : '/admin/api/cuisines/active';
+        fetch(endpoint, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(`Lỗi HTTP: ${response.status} - ${text || response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(cuisines => {
+                const cuisineTableBody = document.getElementById('cuisineTableBody');
+                cuisineTableBody.innerHTML = '';
+
+                if (!Array.isArray(cuisines) || cuisines.length === 0) {
+                    cuisineTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 20px;">
+                                Không có danh mục nào trong trạng thái này
+                            </td>
+                        </tr>`;
+                    return;
+                }
+
+                cuisines.forEach(cuisine => {
+                    if (!cuisine || typeof cuisine.id === 'undefined' || !cuisine.name) {
+                        console.warn('Dữ liệu danh mục không hợp lệ:', cuisine);
+                        return;
+                    }
+
+                    const isActive = cuisine.active === true;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            ${cuisine.icon ? `<img src="/img/icons/${cuisine.icon}" alt="Icon" style="width: 30px; height: 30px; vertical-align: middle;" onerror="this.src='/img/icons/default.png'">` : 'Chưa có'}
+                        </td>
+                        <td>${cuisine.name || 'Không xác định'}</td>
+                        <td>${isActive ? 'Hoạt động' : 'Ngừng hoạt động'}</td>
+                        <td>
+                            <button class="btn btn-edit" data-id="${cuisine.id}" onclick="openEditModal(this)">Sửa</button>
+                        </td>
+                    `;
+                    cuisineTableBody.appendChild(row);
+                });
+
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput.value) {
+                    filterCuisines(searchInput.value);
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi khi tải danh mục:', error);
+                const cuisineTableBody = document.getElementById('cuisineTableBody');
+                cuisineTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 20px;">
+                            Lỗi khi tải danh sách danh mục: ${error.message}
+                        </td>
+                    </tr>`;
+            });
+    }
+
+    function filterCuisines(searchTerm) {
+        const rows = document.querySelectorAll('#cuisineTableBody tr');
+        rows.forEach(row => {
+            const name = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            row.style.display = name.includes(searchTerm.toLowerCase()) ? '' : 'none';
+        });
+    }
+
+    function openAddModal() {
+        document.getElementById('addModal').style.display = 'block';
+        document.getElementById('addForm').reset();
+        document.getElementById('addForm').querySelector('input[name="id"]').value = '';
+        document.getElementById('addIconPreview').style.display = 'none';
+    }
+
+    function closeAddModal() {
+        document.getElementById('addModal').style.display = 'none';
+    }
+
+    function openEditModal(element) {
+        const id = element.getAttribute('data-id');
+        fetch(`/admin/api/cuisine/${id}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('editModal').style.display = 'block';
+                document.getElementById('editId').value = data.id;
+                document.getElementById('editName').value = data.name;
+                const editIconSelect = document.getElementById('editIcon');
+                editIconSelect.value = data.icon || '';
+                updateIconDisplay(data.icon || '', 'editIconDisplay', 'editIcon');
+                document.getElementById('activeEdit').checked = data.active === true;
+                document.getElementById('inactiveEdit').checked = data.active === false;
+            })
+            .catch(error => {
+                console.error('Error fetching cuisine:', error);
+                alert('Lỗi khi lấy thông tin danh mục');
+            });
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    function updateIconPreview(previewId, iconValue) {
+        const previewImg = document.getElementById(previewId);
+        if (iconValue) {
+            previewImg.src = '/img/icons/' + iconValue;
+            previewImg.style.display = 'inline';
+        } else {
+            previewImg.style.display = 'none';
+        }
+    }
+
+    function updateIconDisplay(iconValue, displayId, selectId) {
+        const displayImg = document.getElementById(displayId);
+        const selectElement = document.getElementById(selectId);
+        if (iconValue) {
+            const selectedOption = Array.from(selectElement.options).find(opt => opt.value === iconValue);
+            if (selectedOption) {
+                const imagePath = selectedOption.getAttribute('data-image');
+                displayImg.src = imagePath;
+                displayImg.style.display = 'inline';
+            } else {
+                displayImg.style.display = 'none';
+            }
+        } else {
+            displayImg.style.display = 'none';
+        }
+    }
+
+    function selectIcon(element, selectId, displayId, menuId) {
+        const value = element.getAttribute('data-value');
+        const imagePath = element.getAttribute('data-image');
+        const selectElement = document.getElementById(selectId);
+        const displayImg = document.getElementById(displayId);
+        const menu = document.getElementById(menuId);
+
+        selectElement.value = value;
+        if (imagePath && value) {
+            displayImg.src = imagePath;
+            displayImg.style.display = 'inline';
+        } else {
+            displayImg.style.display = 'none';
+        }
+        menu.classList.remove('show');
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchInput');
+
+        searchInput.addEventListener('input', function() {
+            filterCuisines(this.value);
+        });
+
+        const addIconToggle = document.getElementById('addIconToggle');
+        const addIconMenu = document.getElementById('addIconMenu');
+        addIconToggle.addEventListener('click', function() {
+            addIconMenu.classList.toggle('show');
+        });
+
+        const editIconToggle = document.getElementById('editIconToggle');
+        const editIconMenu = document.getElementById('editIconMenu');
+        editIconToggle.addEventListener('click', function() {
+            editIconMenu.classList.toggle('show');
+        });
+
+        document.addEventListener('click', function(event) {
+            if (!addIconToggle.contains(event.target) && !addIconMenu.contains(event.target)) {
+                addIconMenu.classList.remove('show');
+            }
+            if (!editIconToggle.contains(event.target) && !editIconMenu.contains(event.target)) {
+                editIconMenu.classList.remove('show');
+            }
+        });
+
+        const editIconSelect = document.getElementById('editIcon');
+        if (editIconSelect && editIconSelect.value) {
+            updateIconDisplay(editIconSelect.value, 'editIconDisplay', 'editIcon');
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- templates/fragments/sidebar.html -->
+<div class="sidebar" id="sidebar" th:fragment="sidebar">
+    <div class="sidebar-header">
+        Admin Dashboard
+    </div>
+    <div class="sidebar-nav">
+        <a th:href="@{/admin/dashboard}"><i class="fas fa-chart-pie"></i> Dashboard</a>
+        <a th:href="@{/admin/accounts}" ><i class="fas fa-user"></i> Quản Lý Tài Khoản</a>
+        <a th:href="@{/admin/cuisine}"><i class="fas  fa-folder-open"></i> Quản Lý Danh Mục</a>
+        <a th:href="@{/}"><i class="fas  fa-folder-open"></i> Home</a>
+    </div>
+</div>

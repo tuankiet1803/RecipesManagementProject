@@ -1,0 +1,129 @@
+body {
+    background-color: #f8f9fa;
+    font-family: 'Roboto', sans-serif;
+    color: #333;
+}
+
+.container-fluid {
+    padding: 0;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background-color: #fff3e6; /* Cam nhạt */
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 20px;
+    background-color: #ff6200;
+    color: #fff;
+    text-align: center;
+    font-weight: 700;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.sidebar-nav a:hover {
+    background-color: #ffe6cc;
+}
+
+.sidebar-nav a.active {
+    background-color: #ff6200;
+    color: #fff;
+}
+
+.sidebar-nav a i {
+    margin-right: 10px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Main content */
+.main-content {
+    margin-left: 250px;
+    padding: 30px;
+    min-height: 100vh;
+    transition: margin-left 0.3s ease;
+}
+
+h2 {
+    color: #ff6200;
+    font-weight: 700;
+}
+
+/* Table styling */
+.table-container {
+    background-color: #fff;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px;
+}
+
+.table th {
+    background-color: #ff6200;
+    color: #fff;
+    font-weight: 600;
+}
+
+/* Responsive sidebar */
+@media (max-width: 992px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.active {
+        transform: translateX(0);
+    }
+    .main-content {
+        margin-left: 0;
+    }
+}
+
+/*###############################*/
+/* Search box */
+.form-group label {
+    font-weight: 600;
+    color: #ff6200;
+    margin-bottom: 8px;
+}
+
+#searchInput {
+    border-radius: 25px;
+    border: 2px solid #ff6200;
+    padding: 10px 15px;
+    transition: 0.3s;
+    font-size: 0.95rem;
+}
+
+#searchInput::placeholder {
+    color: #aaa;
+    font-style: italic;
+}
+
+#searchInput:focus {
+    border-color: #e65c00;
+    box-shadow: 0 0 6px rgba(255, 98, 0, 0.4);
+    outline: none;
+}
+
+/* Đặt search box nổi bật hơn trên nền */
+.form-group {
+    margin-bottom: 25px;
+    max-width: 400px;
+}

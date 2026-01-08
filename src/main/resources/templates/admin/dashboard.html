@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Admin CSS -->
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --white: #ffffff;
+
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-warning: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --gradient-info: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+            --border-radius: 12px;
+            --border-radius-lg: 16px;
+            --border-radius-xl: 24px;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Dashboard specific styles */
+        .dashboard-header {
+            background: var(--white);
+            border-bottom: 2px solid #ff6200;
+            box-shadow: var(--shadow-sm);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #ff6200;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .dashboard-title i {
+            color: #ff6200;
+            font-size: 2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .refresh-btn {
+            background: #ff6200;
+            color: var(--white);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .refresh-btn:hover {
+            background: #ff8a65;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 111, 97, 0.4);
+        }
+
+        /* Statistics Cards */
+        .stats-section {
+            margin-bottom: 3rem;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ff6200;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title i {
+            color: #ff6200;
+            font-size: 1.8rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--gradient-primary);
+        }
+
+        .stat-card.success::before {
+            background: var(--gradient-success);
+        }
+
+        .stat-card.warning::before {
+            background: var(--gradient-warning);
+        }
+
+        .stat-card.info::before {
+            background: var(--gradient-info);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: #ff6200;
+        }
+
+        .stat-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-info h3 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ff6200;
+            margin-bottom: 0.8rem;
+            line-height: 1;
+        }
+
+        .stat-info p {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: 600;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--white);
+        }
+
+        .stat-icon.primary {
+            background: var(--gradient-primary);
+        }
+
+        .stat-icon.success {
+            background: var(--gradient-success);
+        }
+
+        .stat-icon.warning {
+            background: var(--gradient-warning);
+        }
+
+        .stat-icon.info {
+            background: var(--gradient-info);
+        }
+
+        /* Top Lists Section */
+        .top-lists-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .top-list-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .top-list-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: #ff6200;
+        }
+
+        .top-list-header {
+            background: var(--gradient-primary);
+            color: var(--white);
+            padding: 1.8rem 2.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .top-list-content {
+            padding: 0;
+        }
+
+        .top-list-item {
+            display: flex;
+            align-items: center;
+            padding: 1.2rem 2.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+            gap: 18px;
+        }
+
+        .top-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .top-list-item:hover {
+            background: #fff8f5;
+            padding-left: 3rem;
+        }
+
+        .rank-badge {
+            background: #ff6200;
+            color: var(--white);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+            border: 3px solid #fff;
+            box-shadow: 0 3px 10px rgba(255, 98, 0, 0.3);
+        }
+
+        .rank-badge.gold {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #333;
+            box-shadow: 0 3px 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .rank-badge.silver {
+            background: linear-gradient(135deg, #c0c0c0, #e5e5e5);
+            color: #333;
+            box-shadow: 0 3px 15px rgba(192, 192, 192, 0.5);
+        }
+
+        .rank-badge.bronze {
+            background: linear-gradient(135deg, #cd7f32, #daa520);
+            color: var(--white);
+            box-shadow: 0 3px 15px rgba(205, 127, 50, 0.5);
+        }
+
+        .item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .item-subtitle {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .item-value {
+            font-weight: 800;
+            color: #ff6200;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .star-rating {
+            color: #fbbf24;
+            font-size: 1.1rem;
+        }
+
+        /* Animation */
+        .fade-in {
+            animation: slideInUp 0.8s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .top-lists-section {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .dashboard-title {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .header-actions {
+                gap: 10px;
+            }
+
+            .refresh-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+
+            .stat-card {
+                padding: 2rem;
+            }
+
+            .stat-info h3 {
+                font-size: 2.5rem;
+            }
+
+            .top-list-item {
+                padding: 1rem 1.5rem;
+            }
+
+            .top-list-header {
+                padding: 1.5rem;
+            }
+
+            .item-title {
+                white-space: normal;
+                overflow: visible;
+                text-overflow: unset;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .dashboard-header {
+                padding: 1rem 0;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+                text-align: center;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .stat-content {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+
+            .stat-icon {
+                align-self: center;
+            }
+
+            .top-lists-section {
+                gap: 1rem;
+            }
+
+            .top-list-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 1.5rem 1rem;
+            }
+
+            .rank-badge {
+                align-self: flex-start;
+            }
+
+            .item-value {
+                align-self: flex-end;
+            }
+        }
+
+        /* Additional Orange Theme Elements */
+        .notification {
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            font-weight: 600;
+            animation: slideInUp 0.5s ease;
+        }
+
+        .error-message {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border-left: 5px solid #f44336;
+        }
+
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-left: 5px solid #4CAF50;
+        }
+
+        /* Custom scrollbar for lists */
+        .top-list-content {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .top-list-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .top-list-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .top-list-content::-webkit-scrollbar-thumb {
+            background: #ff6200;
+            border-radius: 3px;
+        }
+
+        .top-list-content::-webkit-scrollbar-thumb:hover {
+            background: #e55500;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <!-- Sidebar (fragment) -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="main-content">
+        <!-- Hamburger -->
+<!--        <button class="navbar-toggler" type="button" onclick="toggleSidebar()">-->
+<!--            <i class="fas fa-bars"></i>-->
+<!--        </button>-->
+
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="container-fluid">
+                <div class="header-content">
+                    <h1 class="dashboard-title">
+                        <i class="fas fa-chart-pie"></i>
+                        Admin Dashboard
+                    </h1>
+                    <div class="header-actions">
+                        <button class="refresh-btn" onclick="refreshData()">
+                            <i class="fas fa-sync-alt"></i>
+                            Làm mới
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="container-fluid">
+            <!-- Statistics Section -->
+            <div class="stats-section fade-in">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-bar"></i>
+                    Thống kê tổng quan
+                </h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <h3 th:text="${totalRecipes ?: '0'}">1,247</h3>
+                                <p>Tổng công thức</p>
+                            </div>
+                            <div class="stat-icon primary">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card success">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <h3 th:text="${totalUsers ?: '0'}">3,892</h3>
+                                <p>Tổng người dùng</p>
+                            </div>
+                            <div class="stat-icon success">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <h3 th:text="${totalCuisines ?: '0'}">27</h3>
+                                <p>Loại ẩm thực</p>
+                            </div>
+                            <div class="stat-icon warning">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Lists Section -->
+            <div class="top-lists-section">
+                <!-- Top 10 công thức có nhiều đánh giá 5 sao -->
+                <div class="top-list-card fade-in">
+                    <div class="top-list-header">
+                        <i class="fas fa-star"></i>
+                        Top 10 công thức 5 sao
+                    </div>
+                    <div class="top-list-content">
+                        <div th:if="${topRecipesBy5Stars != null and !#lists.isEmpty(topRecipesBy5Stars)}">
+                            <div th:each="r, iterStat : ${topRecipesBy5Stars}" class="top-list-item">
+                                <div class="rank-badge"
+                                     th:classappend="${iterStat.index == 0} ? 'gold' : (${iterStat.index == 1} ? 'silver' : (${iterStat.index == 2} ? 'bronze' : ''))"
+                                     th:text="${iterStat.index + 1}">1</div>
+                                <div class="item-info">
+                                    <div class="item-title" th:text="${r.recipe.title}">Tên công thức</div>
+                                    <div class="item-subtitle" th:text="'Bởi ' + ${r.recipe.userName}">Bởi tác giả</div>
+                                </div>
+                                <div class="item-value">
+                                    <span class="star-rating">★</span>
+                                    <span th:text="${r.count}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${topRecipesBy5Stars == null or #lists.isEmpty(topRecipesBy5Stars)}" class="top-list-item">
+                            <div class="item-info" style="text-align: center; width: 100%;">
+                                <div class="item-title">Chưa có dữ liệu</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top công thức có nhiều bình luận -->
+                <div class="top-list-card fade-in">
+                    <div class="top-list-header">
+                        <i class="fas fa-comments"></i>
+                        Top công thức nhiều bình luận
+                    </div>
+                    <div class="top-list-content">
+                        <div th:if="${topRecipesByComments != null and !#lists.isEmpty(topRecipesByComments)}">
+                            <div th:each="r, iterStat : ${topRecipesByComments}" class="top-list-item">
+                                <div class="rank-badge"
+                                     th:classappend="${iterStat.index == 0} ? 'gold' : (${iterStat.index == 1} ? 'silver' : (${iterStat.index == 2} ? 'bronze' : ''))"
+                                     th:text="${iterStat.index + 1}">1</div>
+                                <div class="item-info">
+                                    <div class="item-title" th:text="${r.recipe.title}">Tên công thức</div>
+                                    <div class="item-subtitle" th:text="'Bởi ' + ${r.recipe.userName}">Bởi tác giả</div>
+                                </div>
+                                <div class="item-value">
+                                    <i class="fas fa-comment" style="color: var(--secondary); margin-right: 5px;"></i>
+                                    <span th:text="${r.count}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${topRecipesByComments == null or #lists.isEmpty(topRecipesByComments)}" class="top-list-item">
+                            <div class="item-info" style="text-align: center; width: 100%;">
+                                <div class="item-title">Chưa có dữ liệu</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top 10 công thức được lưu nhiều nhất -->
+                <div class="top-list-card fade-in">
+                    <div class="top-list-header">
+                        <i class="fas fa-heart"></i>
+                        Top 10 công thức được yêu thích
+                    </div>
+                    <div class="top-list-content">
+                        <div th:if="${topRecipesByCollections != null and !#lists.isEmpty(topRecipesByCollections)}">
+                            <div th:each="r, iterStat : ${topRecipesByCollections}" class="top-list-item">
+                                <div class="rank-badge"
+                                     th:classappend="${iterStat.index == 0} ? 'gold' : (${iterStat.index == 1} ? 'silver' : (${iterStat.index == 2} ? 'bronze' : ''))"
+                                     th:text="${iterStat.index + 1}">1</div>
+                                <div class="item-info">
+                                    <div class="item-title" th:text="${r.recipe.title}">Tên công thức</div>
+                                    <div class="item-subtitle" th:text="'Bởi ' + ${r.recipe.userName}">Bởi tác giả</div>
+                                </div>
+                                <div class="item-value">
+                                    <i class="fas fa-heart" style="color: var(--danger); margin-right: 5px;"></i>
+                                    <span th:text="${r.count}">0</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div th:if="${topRecipesByCollections == null or #lists.isEmpty(topRecipesByCollections)}" class="top-list-item">
+                            <div class="item-info" style="text-align: center; width: 100%;">
+                                <div class="item-title">Chưa có dữ liệu</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Toggle sidebar function (same as cuisine management)
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        sidebar.classList.toggle('active');
+        mainContent.classList.toggle('active');
+    }
+
+    // Refresh data function
+    function refreshData() {
+        const refreshBtn = document.querySelector('.refresh-btn');
+        const originalContent = refreshBtn.innerHTML;
+
+        // Show loading state
+        refreshBtn.innerHTML = '<div class="spinner-border spinner-border-sm me-2"></div>Đang tải...';
+        refreshBtn.disabled = true;
+
+        // Reload page to get fresh data
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    }
+
+    // Animation on scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.fade-in');
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        cards.forEach((card) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    });
+</script>
+</body>
+</html>

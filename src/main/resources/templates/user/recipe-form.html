@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        Recipe - <span th:text="${(isEdit ? 'Chỉnh Sửa' : 'Tạo') + ' Công Thức'}">Tạo Công Thức</span>
+    </title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .recipe-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            max-width: 1200px;
+            margin: auto;
+            margin-top: 20px;
+            margin-bottom: 30px;
+            padding: 50px;
+            border-radius: 24px;
+            box-shadow:
+                    0 25px 50px rgba(0, 0, 0, 0.08),
+                    0 0 0 1px rgba(148, 163, 184, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .recipe-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f59e0b, #ef4444, #8b5cf6, #06b6d4);
+            border-radius: 24px 24px 0 0;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        /* Top buttons */
+        .top-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+            color: #475569;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            min-width: 140px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #d97706, #dc2626);
+            box-shadow: 0 12px 25px rgba(245, 158, 11, 0.35);
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #fecaca, #fee2e2);
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Upload section */
+        .upload-section {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+            align-items: flex-start;
+        }
+
+        .upload-box {
+            border: 2px dashed #cbd5e1;
+            background: linear-gradient(145deg, #f8fafc, #f1f5f9);
+            width: 450px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #64748b;
+            border-radius: 20px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .upload-box:hover {
+            border-color: #f59e0b;
+            background: linear-gradient(145deg, #fefce8, #fef3c7);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(245, 158, 11, 0.15);
+        }
+
+        .upload-box input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .upload-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+        }
+
+        .upload-box span {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        .upload-box p {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Title & description section */
+        .content-section {
+            flex: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .title-input {
+            font-size: 2rem;
+            font-weight: 700;
+            border: none;
+            width: 100%;
+            margin-bottom: 20px;
+            outline: none;
+            background: transparent;
+            padding: 15px 20px;
+            color: #1e293b;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .title-input:focus {
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .title-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: linear-gradient(145deg, #f1f5f9, #e2e8f0);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            flex-shrink: 0;
+        }
+
+        .user-info input {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            width: 200px;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 2px solid #e2e8f0;
+            outline: none;
+            color: #374151;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .form-input:focus {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .desc-input {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Main content sections */
+        .flex {
+            display: flex;
+            gap: 50px;
+            margin-top: 40px;
+        }
+
+        .section {
+            flex: 1;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+            position: relative;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #22c55e, #06b6d4);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .section h3, .section h5 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            margin: 0;
+        }
+
+        .serve-input {
+            font-size: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            text-align: center;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            transition: all 0.3s ease;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            width: 80px;
+        }
+
+        .serve-input:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+
+        .ingredient-input, .step-input {
+            font-size: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 15px;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            transition: all 0.3s ease;
+            outline: none;
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .ingredient-input:focus, .step-input:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+
+        .ingredient-input::placeholder, .step-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 8px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .row:hover {
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .remove-btn {
+            background: linear-gradient(135deg, #fecaca, #fee2e2);
+            color: #dc2626;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .remove-btn:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .step {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(248,250,252,0.9));
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            background: linear-gradient(145deg, #ffffff, #fefce8);
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #8b5cf6, #a855f7);
+            color: white;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+            flex-shrink: 0;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(34, 197, 94, 0.25);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .add-btn:hover {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(34, 197, 94, 0.35);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .recipe-container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .upload-section, .flex {
+                flex-direction: column;
+                gap: 30px;
+            }
+
+            .upload-box {
+                width: 100%;
+                height: 200px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .top-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Animation for new elements */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .new-element {
+            animation: slideInUp 0.3s ease-out;
+        }
+
+        .ingredients-list, .steps-list {
+            min-height: 100px;
+        }
+
+        .time-serve-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .time-serve-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        #previewContainer img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+        }
+        .time-serve-item h4 {
+            margin-right: 10px;
+            min-width: 80px;
+        }
+    </style>
+</head>
+<body>
+<div class="recipe-container">
+    <!-- Header -->
+    <div class="header">
+        <h1 th:text="${isEdit ? 'Chỉnh Sửa Công Thức' : 'Tạo Công Thức Mới'}">Tạo Công Thức Mới</h1>
+        <p th:text="${isEdit ? 'Cập nhật thông tin công thức của bạn' : 'Chia sẻ món ăn tuyệt vời với cộng đồng'}">Chia sẻ món ăn tuyệt vời với cộng đồng</p>
+    </div>
+
+    <!-- Top buttons -->
+    <div class="top-buttons">
+        <a th:href="@{/recipes}" class="back-btn">← Quay lại danh sách</a>
+        <button type="submit" form="recipeForm" class="btn btn-submit" th:text="${isEdit ? '💾 Cập nhật' : '🚀 Tạo công thức'}">🚀 Tạo công thức</button>
+    </div>
+
+    <!-- Error Messages -->
+    <div th:if="${error}" class="alert alert-error">
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Recipe Form -->
+    <form id="recipeForm" th:object="${recipe}"
+          th:action="${isEdit} ? @{/recipes/update/{id}(id=${recipe.id})} : @{/recipes/create}"
+          method="post" enctype="multipart/form-data">
+
+        <!-- Upload and content section -->
+        <div class="upload-section">
+            <!-- Upload box -->
+            <div class="upload-box" id="uploadBox">
+                <!-- Preview container riêng -->
+                <div id="previewContainer" style="display: none;">
+                    <img th:if="${recipe.imageUrl != null and !#strings.isEmpty(recipe.imageUrl)}"
+                         th:src="@{${recipe.imageUrl}}" alt="Recipe Image" id="previewImage">
+                </div>
+
+                <!-- Default content -->
+                <div id="defaultContent" th:classappend="${recipe.imageUrl != null and !#strings.isEmpty(recipe.imageUrl)} ? 'hidden' : ''">
+                    <span>📸</span>
+                    <p>Upload ảnh món ăn</p>
+                </div>
+
+                <!-- Đổi tên function từ previewImage thành previewImageV3 -->
+                <input type="file" name="imageFile" accept="image/*" onchange="previewImage(event)">
+            </div>
+
+            <!-- Title & description -->
+            <div class="content-section">
+                <input type="text" th:field="*{title}" class="title-input" placeholder="✨ Tên món ăn của bạn..." required>
+
+                <!-- User Profile Section -->
+                <div class="user-profile">
+                    <div class="user-avatar" id="userAvatar">👨‍🍳</div>
+                    <div class="user-info">
+                        <input type="text" th:value="${#authentication.name}" readonly>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ẩm thực</label>
+                    <select th:field="*{cuisine}" class="form-input" required>
+                        <option value="" disabled>-- Chọn ẩm thực --</option>
+                        <option th:each="c : ${cuisines}"
+                                th:value="${c.name}"
+                                th:text="${c.name}"
+                                th:selected="${recipe.cuisine} == ${c.name}">
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label class="form-label">Mô tả món ăn</label>
+                    <textarea th:field="*{description}" class="form-input desc-input" rows="6"
+                              placeholder="🍽️ Mô tả về món ăn, nguồn gốc, hương vị đặc biệt..." required></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ingredients & Steps -->
+        <div class="flex">
+            <!-- Ingredients Section -->
+            <div class="section">
+                <h5>🌿 Nguyên liệu</h5>
+
+                <div class="time-serve-row">
+                    <div class="time-serve-item">
+                        <h4>👥 Phục vụ</h4>
+                        <input type="number" th:field="*{serve}" class="serve-input" placeholder="4" min="1" required>
+                        <span style="color: #64748b;">người</span>
+                    </div>
+                    <div class="time-serve-item">
+                        <h4>⏱️ Thời gian</h4>
+                        <input type="text" th:field="*{time}" class="form-input" style="width: 120px;" placeholder="30min" required>
+                    </div>
+                </div>
+
+                <div class="ingredients-list" id="ingredientsList">
+                    <!-- Loop qua ingredients nếu có -->
+                    <div th:each="ingredient, iterStat : *{ingredients}" class="row">
+                        <input type="text" th:name="'ingredients[' + ${iterStat.index} + ']'"
+                               th:value="${ingredient}" class="ingredient-input" placeholder="VD: 250g thịt bò" required>
+                        <button type="button" class="remove-btn" onclick="removeIngredient(this)">×</button>
+                    </div>
+
+                    <!-- Nếu không có ingredient nào thì hiển thị 2 dòng mặc định -->
+                    <div th:if="${#lists.isEmpty(recipe.ingredients)}">
+                        <div class="row">
+                            <input type="text" name="ingredients[0]" class="ingredient-input" placeholder="VD: 250g thịt bò" required>
+                            <button type="button" class="remove-btn" onclick="removeIngredient(this)">×</button>
+                        </div>
+                        <div class="row">
+                            <input type="text" name="ingredients[1]" class="ingredient-input" placeholder="VD: 2 quả trứng" required>
+                            <button type="button" class="remove-btn" onclick="removeIngredient(this)">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-btn" onclick="addIngredient()">➕ Thêm nguyên liệu</button>
+            </div>
+
+            <!-- Steps Section -->
+            <div class="section">
+                <h3>📝 Cách làm</h3>
+
+                <div class="steps-list" id="stepsList">
+                    <!-- Loop qua steps nếu có -->
+                    <div th:each="step, iterStat : *{steps}" class="step">
+                        <div class="step-number" th:text="${iterStat.index + 1}">1</div>
+                        <input type="text" th:name="'steps[' + ${iterStat.index} + ']'"
+                               th:value="${step}" class="step-input" placeholder="Mô tả bước này..." required>
+                        <button type="button" class="remove-btn" onclick="removeStep(this)">×</button>
+                    </div>
+
+                    <!-- Nếu không có step nào thì hiển thị 2 dòng mặc định -->
+                    <div th:if="${#lists.isEmpty(recipe.steps)}">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <input type="text" name="steps[0]" class="step-input" placeholder="Chuẩn bị nguyên liệu và dụng cụ nấu ăn" required>
+                            <button type="button" class="remove-btn" onclick="removeStep(this)">×</button>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <input type="text" name="steps[1]" class="step-input" placeholder="Bắt đầu chế biến theo hướng dẫn..." required>
+                            <button type="button" class="remove-btn" onclick="removeStep(this)">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="add-btn" onclick="addStep()">➕ Thêm bước</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Preview uploaded image
+    /*function previewImage(event) {
+        const box = document.getElementById("uploadBox");
+        const file = event.target.files[0];
+        if (file) {
+            box.innerHTML = "";
+            const img = document.createElement("img");
+            img.src = URL.createObjectURL(file);
+            img.id = "previewImage";
+            box.appendChild(img);
+        }
+    }*/
+    function previewImage(event) {
+        const file = event.target.files[0];
+        const previewContainer = document.getElementById("previewContainer");
+        const defaultContent = document.getElementById("defaultContent");
+
+        if (file) {
+            // Show preview
+            previewContainer.innerHTML = `<img src="${URL.createObjectURL(file)}" id="previewImage" alt="Recipe Preview">`;
+            previewContainer.style.display = 'block';
+            defaultContent.style.display = 'none';
+
+            console.log("File uploaded:", file.name, "Size:", file.size + " bytes");
+        }
+    }
+    // Add ingredient
+    function addIngredient() {
+        const ingredientsList = document.getElementById('ingredientsList');
+        const currentRows = ingredientsList.querySelectorAll('.row');
+        const newIndex = currentRows.length;
+
+        const newRow = document.createElement('div');
+        newRow.className = 'row new-element';
+        newRow.innerHTML = `
+                <input type="text" name="ingredients[${newIndex}]" class="ingredient-input" placeholder="Thêm nguyên liệu..." required>
+                <button type="button" class="remove-btn" onclick="removeIngredient(this)">×</button>
+            `;
+
+        ingredientsList.appendChild(newRow);
+
+        // Focus on new input
+        newRow.querySelector('input').focus();
+    }
+
+    // Remove ingredient
+    function removeIngredient(button) {
+        const ingredientsList = document.getElementById('ingredientsList');
+        const rows = ingredientsList.querySelectorAll('.row');
+
+        // Don't allow removing if only one ingredient left
+        if (rows.length <= 1) {
+            alert('Phải có ít nhất 1 nguyên liệu!');
+            return;
+        }
+
+        button.parentElement.remove();
+        updateIngredientIndexes();
+    }
+
+    // Update ingredient indexes after removal
+    function updateIngredientIndexes() {
+        const rows = document.querySelectorAll('#ingredientsList .row');
+        rows.forEach((row, index) => {
+            const input = row.querySelector('input');
+            input.name = `ingredients[${index}]`;
+        });
+    }
+
+    // Add step
+    function addStep() {
+        const stepsList = document.getElementById('stepsList');
+        const currentSteps = stepsList.querySelectorAll('.step');
+        const newIndex = currentSteps.length;
+
+        const newStep = document.createElement('div');
+        newStep.className = 'step new-element';
+        newStep.innerHTML = `
+                <div class="step-number">${newIndex + 1}</div>
+                <input type="text" name="steps[${newIndex}]" class="step-input" placeholder="Mô tả bước ${newIndex + 1}..." required>
+                <button type="button" class="remove-btn" onclick="removeStep(this)">×</button>
+            `;
+
+        stepsList.appendChild(newStep);
+
+        // Focus on new input
+        newStep.querySelector('input').focus();
+    }
+
+    // Remove step
+    function removeStep(button) {
+        const stepsList = document.getElementById('stepsList');
+        const steps = stepsList.querySelectorAll('.step');
+
+        // Don't allow removing if only one step left
+        if (steps.length <= 1) {
+            alert('Phải có ít nhất 1 bước làm!');
+            return;
+        }
+
+        button.parentElement.remove();
+        updateStepNumbers();
+    }
+
+    // Update step numbers and indexes after removal
+    function updateStepNumbers() {
+        const steps = document.querySelectorAll('#stepsList .step');
+        steps.forEach((step, index) => {
+            const numberDiv = step.querySelector('.step-number');
+            const input = step.querySelector('input');
+
+            numberDiv.textContent = index + 1;
+            input.name = `steps[${index}]`;
+            input.placeholder = `Mô tả bước ${index + 1}...`;
+        });
+    }
+
+    // Update user avatar
+    function updateUserAvatar() {
+        const userNameInput = document.querySelector('input[name="userName"]');
+        const userAvatar = document.getElementById('userAvatar');
+
+        if (userNameInput && userNameInput.value) {
+            const initials = userNameInput.value.split(' ')
+                .map(n => n[0])
+                .join('')
+                .toUpperCase()
+                .substring(0, 2);
+            userAvatar.textContent = initials || '👨‍🍳';
+        }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        updateUserAvatar();
+
+        // Listen for username changes
+        const userNameInput = document.querySelector('input[name="userName"]');
+        if (userNameInput) {
+            userNameInput.addEventListener('input', updateUserAvatar);
+        }
+    });
+
+    // Form validation
+    document.getElementById('recipeForm').addEventListener('submit', function(e) {
+        const ingredients = document.querySelectorAll('#ingredientsList input');
+        const steps = document.querySelectorAll('#stepsList input');
+
+        // Check if all ingredient fields are filled
+        let emptyIngredients = 0;
+        ingredients.forEach(input => {
+            if (!input.value.trim()) emptyIngredients++;
+        });
+
+        // Check if all step fields are filled
+        let emptySteps = 0;
+        steps.forEach(input => {
+            if (!input.value.trim()) emptySteps++;
+        });
+
+        if (emptyIngredients > 0) {
+            alert('Vui lòng điền đầy đủ thông tin nguyên liệu!');
+            e.preventDefault();
+            return;
+        }
+
+        if (emptySteps > 0) {
+            alert('Vui lòng điền đầy đủ các bước làm!');
+            e.preventDefault();
+            return;
+        }
+    });
+</script>
+</body>
+</html>

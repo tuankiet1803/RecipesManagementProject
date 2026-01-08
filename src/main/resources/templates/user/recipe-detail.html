@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${recipe.title} + ' - Recipe Detail'">Recipe Detail</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #ffe66d;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --hover-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 20px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #d97706;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #fecaca, #fee2e2);
+            color: #dc2626;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            margin-bottom: 32px;
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .recipe-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .no-image {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: #94a3b8;
+        }
+
+        .recipe-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 40px 32px 32px;
+            color: white;
+        }
+
+        .recipe-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .recipe-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        /* Recipe Info Grid */
+        .recipe-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 32px;
+            margin-bottom: 32px;
+        }
+
+        /* Left Column */
+        .recipe-content {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Description */
+        .description {
+            color: #475569;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        /* Ingredients */
+        .ingredients-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ingredient-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .ingredient-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .ingredient-checkbox.checked {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .ingredient-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .ingredient-text.checked {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        /* Instructions */
+        .instructions-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .instruction-step {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 4px solid #10b981;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            background: #10b981;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-text {
+            font-weight: 500;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        /* Right Column - Sidebar */
+        .recipe-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin: 4px 0 0 0;
+        }
+
+        /* Chef Info */
+        .chef-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .chef-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin: 0 auto 16px;
+        }
+
+        .chef-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 4px 0;
+        }
+
+        .chef-title {
+            color: #64748b;
+            margin: 0 0 16px 0;
+        }
+
+        .recipe-meta {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-number {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        /* Cuisine Tag */
+        .cuisine-tag {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #2563eb;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        /* Date Info */
+        .date-info {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        .date-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .date-item:last-child {
+            border-bottom: none;
+        }
+
+        .date-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .date-value {
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        /* Empty state for lists */
+        .empty-list {
+            text-align: center;
+            color: #64748b;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .recipe-info {
+                grid-template-columns: 1fr;
+            }
+
+            .recipe-sidebar {
+                order: -1;
+            }
+
+            .quick-stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px 16px;
+            }
+
+            .recipe-title {
+                font-size: 2rem;
+            }
+
+            .recipe-overlay {
+                padding: 24px 20px 20px;
+            }
+
+            .info-card {
+                padding: 20px;
+            }
+
+            .quick-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .header-content {
+                padding: 0 16px;
+            }
+        }
+        /* Comments Section */
+        .comments-section {
+            margin-top: 32px;
+        }
+
+        .comments-list {
+            margin-bottom: 32px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 16px;
+            padding: 20px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+        }
+
+        .comment-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 0.95rem;
+        }
+
+        .comment-date {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .comment-text {
+            color: #475569;
+            margin: 0 0 12px 0;
+            line-height: 1.6;
+        }
+
+        .comment-rating {
+            font-size: 0.9rem;
+            color: #f59e0b;
+        }
+
+        /* Comment Form */
+        .comment-form {
+            background: #f8fafc;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .rating {
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 4px;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .rating input[type="radio"] {
+            display: none;
+        }
+
+        .rating label {
+            font-size: 1.5rem;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .rating input[type="radio"]:checked ~ label,
+        .rating label:hover,
+        .rating label:hover ~ label {
+            color: #f59e0b;
+        }
+
+        .comment-input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .comment-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .comment-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .comment-btn {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+
+        .comment-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .comment-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive cho comment section */
+        @media (max-width: 768px) {
+            .comment-item {
+                gap: 12px;
+                padding: 16px 0;
+            }
+
+            .comment-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+
+            .comment-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+
+            .comment-form {
+                padding: 20px;
+            }
+
+            .rating label {
+                font-size: 1.3rem;
+            }
+        }
+        .recipe-header {
+            display: flex;
+            justify-content: space-between; /* đẩy trái tim sang phải */
+            align-items: center;            /* căn giữa theo chiều dọc */
+        }
+
+        .recipe-title {
+            margin: 0; /* bỏ margin mặc định */
+        }
+
+        .heart-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: red;
+        }
+        /* Top Bar */
+        .top-bar {
+            background: var(--dark);
+            color: white;
+            padding: 8px 0;
+            font-size: 0.9rem;
+        }
+
+        .top-bar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: color 0.3s;
+        }
+
+        .top-bar a:hover {
+            color: var(--accent);
+        }
+
+        /* Header */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .navbar-brand:hover {
+            color: var(--primary);
+        }
+
+        .navbar-brand img {
+            width: 40px;
+            height: 40px;
+            margin-right: 10px;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            color: var(--dark);
+            margin: 0 15px;
+            transition: color 0.3s;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+<!-- Top Bar -->
+<div class="top-bar">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center">
+                    <i class="fa fa-envelope me-2"></i>
+                    <span>cookpad@gmail.com</span>
+                    <span class="ms-4">Hơn 1000 công thức trên toàn thế giới</span>
+                </div>
+            </div>
+            <div class="col-md-6 text-end">
+                <!-- Authentication Section -->
+                <div sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}">
+                        <i class="fa fa-user me-1"></i> Đăng nhập
+                    </a>
+                </div>
+                <div sec:authorize="isAuthenticated()">
+                    <i class="fa fa-user me-1"></i>
+                    <span sec:authentication="name">username</span>
+
+                    <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/accounts}" class="ms-3">
+                        <i class="fa fa-cogs me-1"></i> Quản lý
+                    </a>
+
+                    <a sec:authorize="hasAnyAuthority('USER','ADMIN')" th:href="@{/user/profile/profile}" class="ms-3">
+                        <i class="fa fa-id-card me-1"></i> Hồ sơ
+                    </a>
+
+                    <a th:href="@{/logout}" class="ms-3">
+                        <i class="fa fa-sign-out me-1"></i> Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <i class="fas fa-utensils me-2"></i>
+            CookPad
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Trang chủ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/recipes">Công thức của tôi</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center">
+                <a href="/collection" class="position-relative me-3">
+                    <i class="fas fa-heart fs-5"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          th:text="${collectionCount}">0</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</nav>
+<!-- Header -->
+<!-- Header -->
+<header class="header">
+    <div class="header-content">
+        <a th:href="@{/home}" class="back-btn">
+            ← Về danh sách công thức
+        </a>
+
+        <!-- Chỉ hiện nút edit/delete nếu user sở hữu recipe hoặc là admin -->
+        <div class="header-actions"
+             th:if="${#authorization.expression('hasAuthority(''ADMIN'')') or
+                     (#authentication.name == recipe.userName)}">
+            <a th:href="@{'/recipes/edit/' + ${recipe.id}}" class="action-btn btn-edit">
+                ✏️ Chỉnh sửa
+            </a>
+            <a th:href="@{'/recipes/delete/' + ${recipe.id}}"
+               class="action-btn btn-delete"
+               onclick="return confirm('Bạn có chắc chắn muốn xóa công thức này?')">
+                🗑️ Xóa
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="recipe-image">
+            <div th:if="${recipe.imageUrl != null and !#strings.isEmpty(recipe.imageUrl)}">
+                <img th:src="${recipe.imageUrl}" th:alt="${recipe.title}">
+            </div>
+            <div th:unless="${recipe.imageUrl != null and !#strings.isEmpty(recipe.imageUrl)}"
+                 class="no-image">
+                🍽️
+            </div>
+            <div class="recipe-overlay">
+                <div th:if="${recipe.collection}">
+                    <!-- Nếu đã lưu thì hiện trái tim đầy + nút remove -->
+                    <form th:action="@{'/collection/remove/' + ${recipe.id}}" method="post">
+                        <button type="submit" class="heart-btn">
+                            <i class="fas fa-heart text-danger"></i> <!-- trái tim đầy màu đỏ -->
+                        </button>
+                    </form>
+                </div>
+
+                <div th:unless="${recipe.collection}">
+                    <!-- Nếu chưa lưu thì hiện trái tim rỗng + nút add -->
+                    <form th:action="@{'/collection/add/' + ${recipe.id}}" method="post">
+                        <button type="submit" class="heart-btn">
+                            <i class="far fa-heart"></i> <!-- trái tim rỗng -->
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recipe Info Grid -->
+    <div class="recipe-info">
+        <!-- Left Column - Main Content -->
+        <div class="recipe-content">
+            <!-- Description -->
+            <div class="info-card">
+                <h2 class="card-title">📖 Mô tả công thức</h2>
+                <div class="description">
+                    <p th:text="${recipe.description}">Mô tả công thức sẽ hiển thị ở đây...</p>
+                </div>
+            </div>
+
+            <!-- Ingredients -->
+            <div class="info-card">
+                <h2 class="card-title">🥘 Nguyên liệu</h2>
+                <div th:if="${!#lists.isEmpty(recipe.ingredients)}">
+                    <ul class="ingredients-list">
+                        <li th:each="ingredient : ${recipe.ingredients}" class="ingredient-item">
+                            <div class="ingredient-checkbox" onclick="toggleIngredient(this)"></div>
+                            <span class="ingredient-text" th:text="${ingredient}">Nguyên liệu</span>
+                        </li>
+                    </ul>
+                </div>
+                <div th:if="${#lists.isEmpty(recipe.ingredients)}" class="empty-list">
+                    Chưa có nguyên liệu nào được thêm
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="info-card">
+                <h2 class="card-title">👨‍🍳 Các bước thực hiện</h2>
+                <div th:if="${!#lists.isEmpty(recipe.steps)}">
+                    <ol class="instructions-list">
+                        <li th:each="step, iterStat : ${recipe.steps}" class="instruction-step">
+                            <div class="step-number" th:text="${iterStat.count}">1</div>
+                            <div class="step-content">
+                                <p class="step-text" th:text="${step}">Bước thực hiện</p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+                <div th:if="${#lists.isEmpty(recipe.steps)}" class="empty-list">
+                    Chưa có bước thực hiện nào được thêm
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Sidebar -->
+        <div class="recipe-sidebar">
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stat-item">
+                    <span class="stat-icon">⏱️</span>
+                    <p class="stat-value" th:text="${recipe.time ?: 'N/A'}">N/A</p>
+                    <p class="stat-label">Thời gian</p>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">👥</span>
+                    <p class="stat-value" th:text="${recipe.serve ?: 'N/A'}">N/A</p>
+                    <p class="stat-label">Khẩu phần</p>
+                </div>
+            </div>
+
+            <!-- Cuisine Info -->
+            <div class="info-card">
+                <h3 class="card-title">🌍 Ẩm thực</h3>
+                <div class="cuisine-tag" th:text="${cuisineName}">Không xác định</div>
+            </div>
+
+            <!-- Chef Info -->
+            <div class="chef-card">
+                <div class="chef-avatar"
+                     th:text="${recipe.userName != null && !#strings.isEmpty(recipe.userName) ? #strings.substring(recipe.userName, 0, 1) : 'U'}">U</div>
+
+                <h3 class="chef-name"
+                    th:text="${recipe.userName ?: 'Ẩn danh'}">Ẩn danh</h3>
+                <p class="chef-title">Tác giả công thức</p>
+                <div class="recipe-meta">
+                    <div class="meta-item">
+                        <div class="meta-number"
+                             th:text="${recipe.ingredients != null ? #lists.size(recipe.ingredients) : 0}">0</div>
+                        <div class="meta-label">Nguyên liệu</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-number"
+                             th:text="${recipe.steps != null ? #lists.size(recipe.steps) : 0}">0</div>
+                        <div class="meta-label">Bước làm</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date Info -->
+            <div class="date-info">
+                <div class="date-item">
+                    <span class="date-label">Ngày tạo:</span>
+                    <span class="date-value"
+                          th:text="${recipe.createdAt != null ? #temporals.format(recipe.createdAt, 'dd/MM/yyyy HH:mm') : 'N/A'}">N/A</span>
+                </div>
+                <div class="date-item" th:if="${recipe.updatedAt != null}">
+                    <span class="date-label">Cập nhật:</span>
+                    <span class="date-value"
+                          th:text="${#temporals.format(recipe.updatedAt, 'dd/MM/yyyy HH:mm')}">N/A</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="info-card comments-section">
+        <h2 class="card-title">💬 Bình luận</h2>
+
+        <!-- Danh sách comment -->
+        <div class="comments-list">
+            <div th:each="c : ${comments}" class="comment-item">
+                <div class="comment-avatar" th:text="${c.avatar}">U</div>
+                <div class="comment-content">
+                    <div class="comment-header">
+                        <span class="comment-author" th:text="${c.userName}">User</span>
+                        <span class="comment-date"
+                              th:text="${#temporals.format(c.createdAt, 'dd/MM/yyyy')}">01/01/2024</span>
+                    </div>
+                    <p class="comment-text" th:text="${c.content}">Nội dung</p>
+                    <div class="comment-rating">
+                        <!-- Vẽ sao vàng -->
+                        <span th:each="i : ${#numbers.sequence(1, c.rating)}">★</span>
+                        <!-- Vẽ sao trắng -->
+                        <span th:if="${c.rating < 5}"
+                              th:each="i : ${#numbers.sequence(c.rating + 1, 5)}">☆</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form thêm comment -->
+        <form class="comment-form" th:action="@{'/comments/add/' + ${recipe.id}}" method="post">
+            <div class="rating">
+                <input type="radio" name="rating" id="star5" value="5"><label for="star5">★</label>
+                <input type="radio" name="rating" id="star4" value="4"><label for="star4">★</label>
+                <input type="radio" name="rating" id="star3" value="3"><label for="star3">★</label>
+                <input type="radio" name="rating" id="star2" value="2"><label for="star2">★</label>
+                <input type="radio" name="rating" id="star1" value="1"><label for="star1">★</label>
+            </div>
+            <input type="text" name="content" placeholder="Thêm bình luận..." class="comment-input" required>
+            <button type="submit" class="comment-btn">➤</button>
+        </form>
+
+    </div>
+
+
+</main>
+
+<script>
+    // Toggle ingredient checkbox
+    function toggleIngredient(checkbox) {
+        const text = checkbox.nextElementSibling;
+
+        if (checkbox.classList.contains('checked')) {
+            checkbox.classList.remove('checked');
+            checkbox.innerHTML = '';
+            text.classList.remove('checked');
+        } else {
+            checkbox.classList.add('checked');
+            checkbox.innerHTML = '✓';
+            text.classList.add('checked');
+        }
+    }
+
+    // Print recipe function
+    function printRecipe() {
+        window.print();
+    }
+
+    // Share recipe function
+    function shareRecipe() {
+        if (navigator.share) {
+            navigator.share({
+                title: document.title,
+                url: window.location.href
+            });
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                alert('Đã sao chép link công thức!');
+            });
+        }
+    }
+</script>
+</body>
+</html>
